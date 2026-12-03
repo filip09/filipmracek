@@ -447,18 +447,6 @@
   .gallery-track { display: flex; height: 100%; transition: transform 0.5s var(--ease); will-change: transform; }
   .gallery-slide { flex: 0 0 100%; height: 100%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .gallery-slide img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
-  .gallery-arrow {
-    position: absolute; top: 50%; transform: translateY(-50%); z-index: 10;
-    background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--line-strong); color: var(--accent);
-    width: 44px; height: 44px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
-    transition: background 0.22s, border-color 0.22s;
-  }
-  .gallery-arrow:hover { background: rgba(92,225,255,0.14); border-color: var(--accent); }
-  .gallery-arrow.prev { left: 12px; }
-  .gallery-arrow.next { right: 12px; }
-  .gallery-arrow[disabled] { opacity: 0.2; pointer-events: none; }
   .gallery-dots { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
   .gallery-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(92,225,255,0.25); transition: background 0.25s, transform 0.25s, box-shadow 0.25s; cursor: pointer; }
   .gallery-dot.active { background: var(--accent); transform: scale(1.4); box-shadow: 0 0 8px var(--accent); }
@@ -1254,15 +1242,6 @@ function buildGalleryElement(rows, params) {
   });
   wrap.appendChild(track);
 
-  const prevBtn = document.createElement('button');
-  prevBtn.className = 'gallery-arrow prev'; prevBtn.setAttribute('aria-label', 'Previous');
-  prevBtn.innerHTML = '<svg width="9" height="15" viewBox="0 0 9 15" fill="none"><path d="M7.5 1L1.5 7.5L7.5 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const nextBtn = document.createElement('button');
-  nextBtn.className = 'gallery-arrow next'; nextBtn.setAttribute('aria-label', 'Next');
-  nextBtn.innerHTML = '<svg width="9" height="15" viewBox="0 0 9 15" fill="none"><path d="M1.5 1L7.5 7.5L1.5 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  wrap.appendChild(prevBtn);
-  wrap.appendChild(nextBtn);
-
   if (rows.length > 1) {
     const hint = document.createElement('div');
     hint.className = 'gallery-hint'; hint.textContent = '→ swipe';
@@ -1283,12 +1262,8 @@ function buildGalleryElement(rows, params) {
   function updateUI() {
     track.style.transform = `translateX(-${idx * 100}%)`;
     dotsEl.querySelectorAll('.gallery-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
-    prevBtn.disabled = idx === 0;
-    nextBtn.disabled = idx === total - 1;
   }
   function goTo(n) { idx = Math.max(0, Math.min(total - 1, n)); updateUI(); }
-  prevBtn.addEventListener('click', e => { e.stopPropagation(); goTo(idx - 1); });
-  nextBtn.addEventListener('click', e => { e.stopPropagation(); goTo(idx + 1); });
 
   let touchStartX = 0;
   wrap.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
